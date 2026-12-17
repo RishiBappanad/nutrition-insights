@@ -24,3 +24,16 @@ substitutions:
   # --config=cloudbuild.yaml` (this file, pre-fix) omitted them.
   _BASE_PATH: /nutrition/
   _API_BASE: /nutrition
+  # TRACKSTACK_AUTH_URL's build-arg line (above) has referenced this
+  # substitution since before this block existed, but nothing ever
+  # defined it -- Cloud Build substitutes an undefined `_`-prefixed var
+  # as empty string rather than erroring, so a manual `gcloud builds
+  # submit --config=cloudbuild.yaml` would bake an EMPTY
+  # VITE_TRACKSTACK_AUTH_URL into the frontend (the app's SSO/app-
+  # registry check on load would then never resolve -- infinite loading
+  # spinner). Found 2026-12-17 as the exact same latent gap that just
+  # took down finance-tracker's prod frontend; fixed here pre-emptively
+  # since nutrition-insights hadn't been manually rebuilt via this file
+  # since 2026-11-17/18's BASE_PATH/API_BASE fix, so it hasn't bitten
+  # yet, but would the next time it is.
+  _TRACKSTACK_AUTH_URL: /auth
